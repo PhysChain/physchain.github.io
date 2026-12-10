@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>PhysChain · Self-Evolving Chain-of-Action Reasoning in Robotic Manipulation</title>
+  <meta name="description" content="PhysChain turns physical interaction experience into transferable Action–Effect knowledge and ordered Action Chains across CALVIN, RoboDojo, and real-world Franka manipulation.">
+  <link rel="stylesheet" href="styles.css">
+  <script src="assets/demos.js" defer></script>
+  <script src="assets/wire_telemetry.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">PC</span>
+        PhysChain
+        <span class="brand-tag">arXiv Preprint</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#abstract">Abstract</a>
+        <a href="#inspector">Causal Cases</a>
+        <a href="#method">Method</a>
+        <a href="#theater">Rollout Theater</a>
+        <a href="#wire-studio">Force Insertion</a>
+        <a href="#benchmarks">Results</a>
+        <a href="#transfer">Sim-to-Real</a>
+        <a class="nav-cta" href="assets/papers/PhysChain_Paper.pdf" target="_blank" rel="noopener noreferrer">Paper PDF</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Full-Bleed Real-World Video Hero -->
+    <section class="hero-sec" aria-labelledby="paper-title">
+      <video
+        class="hero-bg-video"
+        id="hero-stage-video"
+        src="assets/videos/real/real_house_assembly.mp4"
+        poster="assets/posters/real_house_assembly.jpg"
+        muted
+        loop
+        playsinline
+        autoplay
+        aria-label="Franka Emika real-world manipulation using PhysChain"
+      ></video>
+      <div class="hero-bg-shade"></div>
+
+      <div class="hero-center">
+        <h1 class="hero-title" id="paper-title">
+          <span class="hero-name"><em>PhysChain</em>:</span>
+          <span class="hero-subtitle">Self-Evolving Chain-of-Action Reasoning in Robotic Manipulation</span>
+        </h1>
+        <p class="hero-authors">
+          <span>Bocheng Pan<sup>1*</sup></span>, &nbsp;
+          <span>Xingyu Gao<sup>1&dagger;</sup></span>, &nbsp;
+          <span>Qi Guo<sup>1</sup></span>, &nbsp;
+          <span>Chengde Tang<sup>2</sup></span>, &nbsp;
+          <span>Jianlong Fu<sup>3</sup></span>
+        </p>
+        <p class="hero-affils">
+          <sup>1</sup>Chinese Academy of Sciences &nbsp;;&nbsp;
+          <sup>2</sup>Beijing Institute of Technology &nbsp;;&nbsp;
+          <sup>3</sup>Microsoft Research Asia
+        </p>
+        <p class="hero-note">
+          <sup>*</sup>Research conducted during an internship at Microsoft Research Asia. &nbsp;&middot;&nbsp; <sup>&dagger;</sup>Corresponding author.
+        </p>
+        <div class="hero-actions" aria-label="Paper and code">
+          <a class="btn" href="assets/papers/PhysChain_Paper.pdf" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 4h5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            Paper
+          </a>
+          <a class="btn" href="https://github.com/PhysChain/PhysChain" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82c.85 0 1.71.12 2.51.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+
+      <a class="hero-scroll" href="#abstract" aria-label="Scroll to Abstract">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+      <div class="hero-controls">
+        <button type="button" class="hero-toggle" id="hero-toggle" aria-label="Pause background video" aria-pressed="false">
+          <span class="pause-icon"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Editorial Abstract -->
+    <section id="abstract" class="sec">
+      <div class="wrap">
+        <div class="card abstract-card">
+          <div class="abstract-side">
+            <span class="eyebrow">Overview</span>
+            <h2>Abstract</h2>
+            <p>CALVIN &middot; RoboDojo &middot; Franka Emika</p>
+          </div>
+          <div class="abstract-body">
+            <p>
+              Recursive Self-Improvement (RSI) enables robots to improve their behaviors through experience from previous
+              attempts. Existing approaches primarily optimize action sequences to raise task-specific success rates, yet
+              often fail to capture the underlying physical reasons behind action outcomes—limiting knowledge transfer
+              across tasks and environments. We propose <strong>PhysChain</strong>, a framework that constructs structured
+              <em>Physical Context</em> and <em>(Action, Effect)</em> memory pairs during rollouts to induce physical
+              preconditions for subsequent operations. Encoding these dependencies as reusable textual knowledge allows
+              robots to compose scene-grounded <strong>Action Chains</strong> and transfer physical intelligence across
+              tasks, simulators, and real-world manipulation.
+            </p>
+            <div class="abstract-pillars">
+              <div class="pillar">
+                <strong>1. Knowledge Induction</strong>
+                Combines cross-task Physical Context with task-specific Action–Effect pairs to uncover why actions fail or succeed.
+              </div>
+              <div class="pillar">
+                <strong>2. Knowledge Generalization</strong>
+                Abstracts scene coordinates into functional roles, relative relations, and applicability preconditions.
+              </div>
+              <div class="pillar">
+                <strong>3. Zero-Shot Sim-to-Real</strong>
+                Transfers RoboDojo principles directly to Franka block stacking (1.2 &rarr; 2.5 layers zero-shot) and cross-benchmark tasks.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Signature Interactive Widget: Side-by-Side Video Failure-to-Action-Chain Inspector -->
+    <section id="inspector" class="sec sec-alt">
+      <div class="wrap">
+        <span class="eyebrow">Why Physical Preconditions Matter</span>
+        <h2 class="sec-title">From Interaction Failure to Action Chain</h2>
+        <p class="sec-lead">
+          Compare synchronized <strong>Before RSI (Failure)</strong> vs. <strong>With PhysChain (Success)</strong> rollouts
+          side by side to watch how compressed Action–Effect evidence induces a transferable physical precondition and repairs execution.
+        </p>
+
+        <div class="inspector-tabs" id="inspector-case-tabs" role="tablist">
+          <button type="button" class="active" data-case="calvin">Case 1 &middot; CALVIN Sliding-Door Clearance</button>
+          <button type="button" data-case="pen">Case 2 &middot; RoboDojo Pen Holder Clearance</button>
+          <button type="button" data-case="mugs">Case 3 &middot; RoboDojo Hang Mugs</button>
+          <button type="button" data-case="dolls">Case 4 &middot; RoboDojo Size-Ordered Nesting Dolls</button>
+        </div>
+
+        <div class="card inspector-panel" id="inspector-panel">
+          <div class="inspector-topbar">
+            <span style="font-family: var(--mono); font-size: 12px; color: var(--ink-muted);" id="insp-domain">CALVIN BENCHMARK · EPISODE #0262</span>
+            <button type="button" class="sync-btn" id="insp-sync-replay">&#8635; Replay Both in Sync</button>
+          </div>
+
+          <div class="video-compare-grid">
+            <div class="compare-card fail-card">
+              <div class="compare-card-head">
+                <span>Before RSI &middot; Failure</span>
+                <span id="insp-fail-tag">Cycle 1</span>
+              </div>
+              <div class="compare-video-box" id="insp-fail-box">
+                <video id="insp-vid-fail" controls playsinline loop muted preload="none"></video>
+              </div>
+              <div class="compare-caption" id="insp-cap-fail"></div>
+            </div>
+
+            <div class="compare-card succ-card">
+              <div class="compare-card-head">
+                <span>With PhysChain &middot; Success</span>
+                <span id="insp-succ-tag">Cycle 2</span>
+              </div>
+              <div class="compare-video-box" id="insp-succ-box">
+                <video id="insp-vid-succ" controls playsinline loop muted preload="none"></video>
+              </div>
+              <div class="compare-caption" id="insp-cap-succ"></div>
+            </div>
+          </div>
+
+          <div class="causal-flow" id="insp-flow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Method Architecture + 4-Stage Interactive Stepper -->
+    <section id="method" class="sec">
+      <div class="wrap">
+        <span class="eyebrow">Framework Architecture</span>
+        <h2 class="sec-title">How the PhysChain RSI Loop Works</h2>
+        <p class="sec-lead">
+          After each execution phase, PhysChain compresses trajectories into structured records, updates its physical
+          knowledge bank once, and holds memory fixed during the next cycle to synthesize scene-grounded Action Chains.
+        </p>
+
+        <figure class="card arch-plate">
+          <img src="assets/figures/top.png" alt="PhysChain full architecture diagram" loading="lazy">
+          <figcaption>
+            <strong>Figure 1 &middot; PhysChain Pipeline.</strong> Episode trajectories are compressed into cross-task Physical Context
+            and task-specific Action–Effect Pairs. Parallel Context Reasoning and Outcome Reasoning synthesize precondition–effect rules,
+            which both drive scene-grounded Action Chains and generalize across simulators and real-world Franka manipulation.
+          </figcaption>
+        </figure>
+
+        <div class="stepper-bar" id="method-stepper" role="tablist">
+          <button type="button" class="step-btn active" data-step="0">
+            <span class="s-idx">STAGE 01</span>
+            <strong>Episode Compression</strong>
+          </button>
+          <button type="button" class="step-btn" data-step="1">
+            <span class="s-idx">STAGE 02</span>
+            <strong>Knowledge Inspiration</strong>
+          </button>
+          <button type="button" class="step-btn" data-step="2">
+            <span class="s-idx">STAGE 03</span>
+            <strong>Action Chain Execution</strong>
+          </button>
+          <button type="button" class="step-btn" data-step="3">
+            <span class="s-idx">STAGE 04</span>
+            <strong>Knowledge Generalization</strong>
+          </button>
+        </div>
+
+        <div class="card step-detail" id="step-detail"></div>
+      </div>
+    </section>
+
+    <!-- Dark Studio Rollout Theater -->
+    <section id="theater" class="sec sec-dark">
+      <div class="wrap">
+        <div class="theater-head">
+          <div>
+            <span class="eyebrow">Rollout Theater</span>
+            <h2 class="sec-title">Watch PhysChain Across 3 Domains</h2>
+            <p class="sec-lead">
+              Select a benchmark domain and click any episode on the right to inspect multi-view RoboDojo execution,
+              CALVIN 5-instruction chains, and real-world Franka assembly directly on the main stage.
+            </p>
+          </div>
+          <div class="domain-tabs" id="theater-domain-tabs" role="tablist">
+            <button type="button" class="active" data-domain="robodojo">RoboDojo (12)</button>
+            <button type="button" data-domain="calvin">CALVIN 5/5 (8)</button>
+            <button type="button" data-domain="real">Real World (1)</button>
+          </div>
+        </div>
+
+        <div class="theater-layout">
+          <div class="theater-main">
+            <div class="theater-video-box">
+              <video id="theater-video" controls playsinline loop muted preload="none"></video>
+            </div>
+            <div class="theater-meta">
+              <div class="theater-meta-top">
+                <span class="theater-badge" id="theater-badge"></span>
+                <div class="theater-nav-btns">
+                  <button type="button" id="theater-prev" aria-label="Previous video">&larr;</button>
+                  <span id="theater-counter">1 / 12</span>
+                  <button type="button" id="theater-next" aria-label="Next video">&rarr;</button>
+                </div>
+              </div>
+              <h3 id="theater-title"></h3>
+              <div class="theater-chain-pill" id="theater-chain" hidden></div>
+              <p id="theater-desc"></p>
+            </div>
+          </div>
+
+          <aside class="theater-sidebar" aria-label="Episode playlist">
+            <div class="sidebar-head">
+              <div class="sidebar-head-title" id="sidebar-title">RoboDojo Episodes (12)</div>
+              <div class="dim-pills" id="theater-dim-pills">
+                <button type="button" class="active" data-dim="All">All</button>
+                <button type="button" data-dim="Long-Horizon">Long-Horizon</button>
+                <button type="button" data-dim="Precision">Precision</button>
+                <button type="button" data-dim="Generalization">Generalization</button>
+                <button type="button" data-dim="Memory">Memory</button>
+                <button type="button" data-dim="Open">Open</button>
+              </div>
+            </div>
+            <div class="playlist" id="theater-playlist"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Real-World Contact-Rich Showcase: Circuit-Board Wire Insertion -->
+    <section id="wire-studio" class="sec sec-alt">
+      <div class="wrap">
+        <span class="eyebrow">Real-World Contact-Rich Manipulation &middot; Force + Vision</span>
+        <h2 class="sec-title">Circuit-Board Wire Insertion</h2>
+        <p class="sec-lead">
+          All three original synchronized camera feeds paired with real-time base Z-axis force (<em>F<sub>z</sub></em>) telemetry.
+          A negative <em>F<sub>z</sub></em> contact valley triggers PhysChain&rsquo;s multi-view visual check to distinguish a misaligned attempt from a seated insertion—closing a millimeter-scale <strong>Action&ndash;Effect</strong> loop on a real Franka arm.
+        </p>
+
+        <div class="wire-studio" aria-label="Synchronized 3-camera wire insertion telemetry studio">
+          <div class="wire-grid">
+            <div class="wire-left">
+              <div class="wire-cams-top">
+                <div class="wire-cam-card cam-169">
+                  <span class="wire-cam-hud"><span class="hud-dot"></span>CAM 01 &middot; EXTERNAL (KINECT)</span>
+                  <video id="wire-vid-ext" playsinline muted loop preload="none"></video>
+                </div>
+                <div class="wire-cam-card cam-169">
+                  <span class="wire-cam-hud"><span class="hud-dot"></span>CAM 02 &middot; WRIST (REALSENSE)</span>
+                  <video id="wire-vid-wrist" playsinline muted loop preload="none"></video>
+                </div>
+              </div>
+
+              <div class="wire-scope-card">
+                <div class="scope-head">
+                  <div class="scope-readout">
+                    <span class="scope-fz" id="wire-fz-val">+3.12<small>N (Fz)</small></span>
+                    <span class="scope-clock" id="wire-clock">00:00 / 03:18</span>
+                  </div>
+                  <div class="scope-controls">
+                    <button type="button" class="scope-play-btn" id="wire-play-btn">&#9654; Play Sync</button>
+                    <div class="speed-group" id="wire-speed-group" role="group" aria-label="Playback speed">
+                      <button type="button" data-rate="0.5">2&times;</button>
+                      <button type="button" data-rate="1" class="active">4&times;</button>
+                      <button type="button" data-rate="2">8&times;</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="scope-canvas-wrap" id="wire-scope-wrap" title="Click or drag to scrub all 3 synchronized cameras">
+                  <canvas id="wire-scope-canvas"></canvas>
+                </div>
+
+                <div class="scope-events" id="wire-event-chips"></div>
+              </div>
+            </div>
+
+            <div class="wire-cam-card cam-macro">
+              <span class="wire-cam-hud"><span class="hud-dot viz"></span>CAM 03 &middot; PCB MACRO (VIZ ONLY)</span>
+              <video id="wire-vid-phone" playsinline muted loop preload="none"></video>
+              <div class="macro-footer" id="wire-status-banner">
+                <strong id="wire-status-tag">ACTION&ndash;EFFECT TELEMETRY</strong>
+                <span id="wire-status-text">Click any contact event pill or scrub the Fz curve to inspect misaligned recovery and all 3 seated insertions.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Benchmark Explorer + Full Tables -->
+    <section id="benchmarks" class="sec">
+      <div class="wrap">
+        <span class="eyebrow">Quantitative Results</span>
+        <h2 class="sec-title">Consistent Gains Across Benchmarks</h2>
+        <p class="sec-lead">
+          Compare PhysChain against VLA models, World Action Models (WAMs), and prior RSI agents via visual charts
+          or switch to full exact tables.
+        </p>
+
+        <div class="bench-controls">
+          <div class="bench-tabs" id="bench-tabs" role="tablist">
+            <button type="button" class="active" data-bench="robodojo">RoboDojo (42 Tasks)</button>
+            <button type="button" data-bench="calvin">CALVIN (1,000 Chains)</button>
+            <button type="button" data-bench="ablation">Component Ablations</button>
+            <button type="button" data-bench="real">Real-World RSI Cycles</button>
+          </div>
+          <div class="view-switch" id="bench-view-switch">
+            <button type="button" class="active" data-view="chart">Visual Chart</button>
+            <button type="button" data-view="table">Exact Table</button>
+          </div>
+        </div>
+
+        <div class="card chart-panel" id="bench-chart-view">
+          <div class="chart-header">
+            <h3 id="chart-title"></h3>
+            <span id="chart-sub"></span>
+          </div>
+          <div class="bar-list" id="chart-bars"></div>
+        </div>
+
+        <div class="card" id="bench-table-view" hidden>
+          <div class="table-scroll" id="table-robodojo">
+            <table>
+              <caption>Table 1 &middot; RoboDojo benchmark across 5 capability dimensions (Score) and overall SR (%). Bold = best, underline = second best.</caption>
+              <thead>
+                <tr>
+                  <th>Method</th><th>Type</th><th>Gen.</th><th>Prec.</th><th>Long.</th><th>Mem.</th><th>Open</th><th>Score &uarr;</th><th>SR (%) &uarr;</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="group"><th colspan="9">VLA-based models</th></tr>
+                <tr><th>&pi;<sub>0.5</sub></th><td>VLA</td><td>13.38</td><td>12.40</td><td>23.54</td><td>5.89</td><td>1.98</td><td>11.44</td><td>6.93</td></tr>
+                <tr><th>GalaxeaVLA</th><td>VLA</td><td>18.46</td><td>28.25</td><td>44.12</td><td>8.61</td><td>1.73</td><td>20.23</td><td>14.88</td></tr>
+                <tr><th>PhysicalRSI</th><td>VLA+Agent</td><td>21.30</td><td>38.05</td><td>46.37</td><td>46.74</td><td>28.88</td><td>36.27</td><td>31.38</td></tr>
+                <tr class="group"><th colspan="9">WAM-based models</th></tr>
+                <tr><th>InternW0-&Delta;</th><td>WAM</td><td>30.09</td><td>31.98</td><td>46.29</td><td>34.67</td><td>10.84</td><td>30.77</td><td>23.91</td></tr>
+                <tr><th>VPP2</th><td>WAM</td><td>36.38</td><td>43.03</td><td><u>56.28</u></td><td>56.01</td><td>4.61</td><td>39.26</td><td>32.26</td></tr>
+                <tr><th>WorldScape-R<sup>2</sup>SI</th><td>WAM+Agent</td><td>42.95</td><td>23.51</td><td>51.48</td><td>65.78</td><td>49.16</td><td>46.58</td><td>39.35</td></tr>
+                <tr class="group"><th colspan="9">Agent-only models</th></tr>
+                <tr><th>GPT-6 Astra</th><td>Agent</td><td>33.36</td><td>12.65</td><td>21.45</td><td>43.04</td><td>34.36</td><td>28.97</td><td>22.48</td></tr>
+                <tr><th>EmbodiedEvo</th><td>Agent</td><td>35.22</td><td>25.15</td><td>33.83</td><td><strong>79.40</strong></td><td>51.81</td><td>45.08</td><td>38.95</td></tr>
+                <tr><th>PyRUA-Lean</th><td>Agent</td><td>48.27</td><td><u>44.77</u></td><td>54.30</td><td>68.40</td><td><u>60.56</u></td><td>55.26</td><td>50.35</td></tr>
+                <tr><th>PhyAgentOS</th><td>Agent</td><td><u>52.50</u></td><td>42.50</td><td>52.15</td><td><u>77.50</u></td><td>52.50</td><td><u>55.43</u></td><td><u>51.47</u></td></tr>
+                <tr class="best"><th>PhysChain (Ours)</th><td>Agent</td><td>53.96</td><td>50.00</td><td>67.19</td><td>75.00</td><td>62.50</td><td>61.73</td><td>56.67</td></tr>
+                <tr class="delta-row"><th colspan="2"><em>&Delta; vs. best baseline</em></th><td class="pos">+2.78%</td><td class="pos">+11.7%</td><td class="pos">+19.4%</td><td class="neg">-5.54%</td><td class="pos">+3.20%</td><td class="pos">+11.4%</td><td class="pos">+10.1%</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-scroll" id="table-calvin" hidden>
+            <table>
+              <caption>Table 2 &middot; CALVIN ABC&rarr;D (1,000 five-instruction sequences): consecutive success (%) and mean chain length.</caption>
+              <thead><tr><th>Method</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Avg. Len &uarr;</th></tr></thead>
+              <tbody>
+                <tr class="group"><th colspan="7">VLA models</th></tr>
+                <tr><th>DeeR-VLA</th><td>84.8</td><td>72.3</td><td>54.9</td><td>44.6</td><td>33.5</td><td>2.90</td></tr>
+                <tr><th>GR-1</th><td>85.4</td><td>71.2</td><td>59.6</td><td>49.7</td><td>40.1</td><td>3.06</td></tr>
+                <tr><th>&pi;<sub>0.5</sub></th><td>91.9</td><td>83.2</td><td>74.2</td><td>65.8</td><td>58.2</td><td>3.73</td></tr>
+                <tr><th>AtomicVLA*</th><td>94.1</td><td>88.7</td><td>85.2</td><td>81.7</td><td>77.6</td><td>4.27</td></tr>
+                <tr><th>FLOWER</th><td><strong>99.4</strong></td><td>95.8</td><td>90.7</td><td>84.9</td><td>77.8</td><td>4.49</td></tr>
+                <tr class="group"><th colspan="7">&pi;<sub>0.5</sub> + Agent</th></tr>
+                <tr><th>PhyAgentOS</th><td>93.9</td><td>92.7</td><td>89.6</td><td>87.1</td><td>84.2</td><td>4.48</td></tr>
+                <tr class="best"><th>PhysChain (Ours)</th><td>99.3</td><td>97.8</td><td>95.8</td><td>93.8</td><td>92.3</td><td>4.79</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-scroll" id="table-ablation" hidden>
+            <table>
+              <caption>Table 4 &middot; CALVIN component ablations under matched executor and cohort. Removing A–E Pairs yields the sharpest drop (-0.74).</caption>
+              <thead><tr><th>Variant</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Avg. Len &uarr;</th></tr></thead>
+              <tbody>
+                <tr class="best"><th>Full PhysChain</th><td>99.3</td><td>97.8</td><td>95.8</td><td>93.8</td><td>92.3</td><td>4.79</td></tr>
+                <tr><th>w/o Action Chain</th><td>98.5</td><td>95.5</td><td>92.0</td><td>88.0</td><td>84.0</td><td>4.58</td></tr>
+                <tr><th>w/o Physical Context</th><td>96.5</td><td>91.2</td><td>85.8</td><td>80.4</td><td>75.1</td><td>4.29</td></tr>
+                <tr><th>w/o Knowledge</th><td>95.8</td><td>90.0</td><td>84.1</td><td>78.6</td><td>72.5</td><td>4.21</td></tr>
+                <tr><th>w/o A–E Pairs</th><td>94.8</td><td>87.6</td><td>80.5</td><td>74.2</td><td>67.9</td><td>4.05</td></tr>
+                <tr><th>&pi;<sub>0.5</sub> (no RSI)</th><td>91.9</td><td>83.2</td><td>74.2</td><td>65.8</td><td>58.2</td><td>3.73</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-scroll" id="table-real" hidden>
+            <table>
+              <caption>Real-world four-layer house assembly (Franka Emika, 50 trials per PhysChain setting per cycle; max = 4.0 layers).</caption>
+              <thead><tr><th>Setting</th><th>Cycle 0 (Zero-Shot)</th><th>Cycle 1</th><th>Cycle 2</th><th>Cycle 3</th><th>Cycle 4</th></tr></thead>
+              <tbody>
+                <tr><th>Astra-only (no updates)</th><td>1.2</td><td>1.2</td><td>1.2</td><td>1.2</td><td>1.2</td></tr>
+                <tr><th>PhysChain (no transfer)</th><td>1.2</td><td>2.0</td><td>2.6</td><td>3.0</td><td>3.0</td></tr>
+                <tr class="best"><th>PhysChain (RoboDojo knowledge)</th><td>2.5</td><td>2.7</td><td>3.0</td><td>2.9</td><td>3.1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="plots-3">
+          <figure class="card plot-card">
+            <img src="assets/figures/calvin_rsi_curve.png" alt="CALVIN RSI cycle curve" loading="lazy">
+            <figcaption>(a) RSI Cycle Evolution</figcaption>
+            <p>Continues improving across cycles after PhyAgentOS saturates.</p>
+          </figure>
+          <figure class="card plot-card">
+            <img src="assets/figures/calvin_chain_retention.png" alt="CALVIN chain retention curve" loading="lazy">
+            <figcaption>(b) Long-Horizon Retention</figcaption>
+            <p>Maintains high completion across instructions 3–5.</p>
+          </figure>
+          <figure class="card plot-card">
+            <img src="assets/figures/calvin_step_failure.png" alt="CALVIN conditional step failure rate" loading="lazy">
+            <figcaption>(c) Conditional Failure Rate</figcaption>
+            <p>Lower and flatter risk per step along deep chains.</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cross-Benchmark & Sim-to-Real Generalization -->
+    <section id="transfer" class="sec sec-alt">
+      <div class="wrap">
+        <span class="eyebrow">Generalizable Physical Intelligence</span>
+        <h2 class="sec-title">Zero-Shot Cross-Benchmark &amp; Sim-to-Real Transfer</h2>
+        <p class="sec-lead">
+          Generalized physical knowledge distilled in one environment boosts zero-shot reasoning in entirely different
+          benchmarks—and gives real-world Franka assembly a 2.1&times; head start before a single real-world update.
+        </p>
+
+        <div class="s2r-grid">
+          <div class="card s2r-card">
+            <h3>Table 3 &middot; Zero-Shot Knowledge Transfer</h3>
+            <p>Evaluated with identical target-side GPT-6 Astra configuration and zero target-side memory updates.</p>
+
+            <div class="transfer-bars">
+              <div>
+                <div class="t-group-title"><span>CALVIN &rarr; RoboDojo</span><span>Metric: Score</span></div>
+                <div class="t-triple">
+                  <div class="t-pill"><span>Astra-only</span><strong>28.8</strong></div>
+                  <div class="t-pill"><span>PhyAgentOS</span><strong>32.4</strong></div>
+                  <div class="t-pill ours"><span>PhysChain</span><strong>40.6</strong></div>
+                </div>
+              </div>
+              <div>
+                <div class="t-group-title"><span>RoboDojo &rarr; CALVIN</span><span>Metric: Avg. Len</span></div>
+                <div class="t-triple">
+                  <div class="t-pill"><span>Astra-only</span><strong>3.6</strong></div>
+                  <div class="t-pill"><span>PhyAgentOS</span><strong>3.8</strong></div>
+                  <div class="t-pill ours"><span>PhysChain</span><strong>4.2</strong></div>
+                </div>
+              </div>
+              <div>
+                <div class="t-group-title"><span>RoboDojo &rarr; Real Franka</span><span>Metric: Layers / 4</span></div>
+                <div class="t-triple">
+                  <div class="t-pill"><span>Astra-only</span><strong>1.2</strong></div>
+                  <div class="t-pill"><span>PhyAgentOS</span><strong>1.6</strong></div>
+                  <div class="t-pill ours"><span>PhysChain</span><strong>2.5</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <img class="s2r-img" src="assets/figures/four_camera_overview.jpg" alt="Franka Emika 4-camera real-world workspace with completed four-layer house" loading="lazy">
+          </div>
+
+          <div class="card s2r-card">
+            <h3>Sim-to-Real Adaptation Curve</h3>
+            <p>
+              Four-layer house assembly on Franka Emika (50 trials/cycle). RoboDojo-distilled knowledge lifts Cycle 0
+              from <strong>1.2 &rarr; 2.5 layers</strong> and accelerates convergence to <strong>3.1 layers</strong>.
+            </p>
+            <img class="s2r-img" src="assets/figures/real_world_stacking_rsi.png" alt="Sim-to-real stacking RSI learning curve" loading="lazy">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+              <figure style="border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+                <img src="assets/figures/real_house_base_beam.png" alt="Franka placing blue beam on cylinders" loading="lazy">
+                <figcaption style="font-size:11.5px; text-align:center; padding:6px; color:var(--ink-soft);">Layer 1&ndash;2: Base &amp; Beam Support</figcaption>
+              </figure>
+              <figure style="border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;">
+                <img src="assets/figures/real_house_roof_seat.png" alt="Franka seating roof block on yellow arch" loading="lazy">
+                <figcaption style="font-size:11.5px; text-align:center; padding:6px; color:var(--ink-soft);">Layer 3&ndash;4: Arch &amp; Roof Seating</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+
+        <figure class="card arch-plate" style="margin-top:24px;">
+          <img src="assets/figures/keshihua.png" alt="Sim-to-real collision avoidance by rotating the gripper before descent in RoboDojo and real world" loading="lazy">
+          <figcaption>
+            <strong>Qualitative Sim-to-Real Knowledge Reuse &middot; Boundary Collision Avoidance.</strong>
+            <em>Physical Knowledge: &ldquo;Avoid boundary collision by rotating the gripper before descent.&rdquo;</em>
+            Without knowledge (top row), vertical descent collides with nearby boundaries in both RoboDojo and the real Franka workspace.
+            With PhysChain (bottom row), the same physical principle instantiates scene-specific oblique rotations in both domains.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- BibTeX Citation -->
+    <section id="citation" class="sec">
+      <div class="wrap">
+        <div class="card cite-card">
+          <div class="cite-top">
+            <div>
+              <span class="eyebrow">Reference</span>
+              <h2 class="sec-title" style="font-size: 28px;">BibTeX Citation</h2>
+            </div>
+            <button type="button" class="copy-btn" id="copy-bibtex">Copy BibTeX</button>
+          </div>
+          <pre id="bibtex-code">@misc{pan2026physchain,
+  title         = {PhysChain: Self-Evolving Chain-of-Action Reasoning in Robotic Manipulation},
+  author        = {Bocheng Pan and Xingyu Gao and Qi Guo and Chengde Tang and Jianlong Fu},
+  year          = {2026},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://physchain.github.io/}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      PhysChain &middot; Bocheng Pan, Xingyu Gao, Qi Guo, Chengde Tang, Jianlong Fu &middot; Project Page
+    </div>
+  </footer>
+</body>
+</html>
